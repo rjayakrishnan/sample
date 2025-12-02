@@ -1,0 +1,39 @@
+import java.util.*;
+import java.util.regex.*;
+
+public class GeneralDotPathExtractor {
+
+    // Matches dot-separated paths with 2 or more word components
+    private static final String DOT_PATH_PATTERN = "\\b\\w+(?:\\.\\w+){1,}\\b";
+
+    /**
+     * Extracts all dot-separated identifier paths with at least 2 components.
+     * Example: "a.b", "x.y.z", "com.acme.util.Helper"
+     */
+    public static List<String> extractDotPaths(String input) {
+        if (input == null) return Collections.emptyList();
+
+        List<String> matches = new ArrayList<>();
+        Pattern pattern = Pattern.compile(DOT_PATH_PATTERN);
+        Matcher matcher = pattern.matcher(input);
+
+        while (matcher.find()) {
+            matches.add(matcher.group());
+        }
+
+        return matches;
+    }
+
+    // Example usage
+    public static void main(String[] args) {
+        String text = "Found alpha.beta, also x.y.z.w, and single (ignore). " +
+                      "Invalid: .start, end., and @weird#tag. But logger.core.v2 is good.";
+
+        List<String> results = extractDotPaths(text);
+
+        System.out.println("Extracted dot-paths:");
+        for (String path : results) {
+            System.out.println(path);
+        }
+    }
+}
