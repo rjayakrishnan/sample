@@ -1,0 +1,75 @@
+import java.util.*;
+
+public class DotToXmlMerger {
+
+    static class XmlTreeNode {
+        String tagName;
+        Map<String, XmlTreeNode> children;
+
+        public XmlTreeNode(String tagName) {
+            this.tagName = tagName;
+            this.children = new LinkedHashMap<>(); // preserves insertion order
+        }
+
+        public void addPath(List<String> path, int index) {
+            if (index >= path.size()) return;
+
+            String currentTag = path.get(index);
+            XmlTreeNode child = children.computeIfAbsent(currentTag, XmlTreeNode::new);
+            child.addPath(path, index + 1);
+        }
+
+        // Pretty-print version: uses indentation based on depth
+        public void buildXmlPretty(StringBuilder sb, int depth) {
+            String indent = "  ".repeat(depth); // two spaces per level
+            sb.append(indent).append("<").append(tagName).append(">\n");
+
+            for (XmlTreeNode child : children.values()) {
+                child.buildXmlPretty(sb, depth + 1);
+            }
+
+            sb.append(indent).append("</").append(tagName).append(">\n");
+        }
+    }
+
+    public static String mergeDotStringsToXmlPretty(List<String> dotStrings) {
+        if (dotStrings == null || dotStrings.isEmpty()) {
+            return "";
+        }
+
+        String firstPath = dotStrings.get(0).trim();
+        if (firstPath.isEmpty()) return "";
+
+        String rootTag = firstPath.split("\\.", -1)[0];
+        XmlTreeNode root = new XmlTreeNode(rootTag);
+
+        for (String dotStr : dotStrings) {
+            dotStr = dotStr.trim();
+            if (dotStr.isEmpty()) continue;
+
+            String[] parts = dotStr.split("\\.");
+            if (!parts[0].equals(rootTag)) {
+                throw new IllegalArgumentException("All paths must share the same root: " + rootTag + ", but got: " + parts[0]);
+            }
+            root.addPath(Arrays.asList(parts), 0);
+        }
+
+        StringBuilder sb = new StringBuilder();
+        root.buildXmlPretty(sb, 0);
+        // Remove the trailing newline for cleaner output (optional)
+        if (sb.length() > 0 && sb.charAt(sb.length() - 1) == '\n') {
+            sb.setLength(sb.length() - 1);
+        }
+        return sb.toString();
+    }
+
+    public static void main(String[] args) {
+        List<String> inputs = Arrays.asList(
+            "alphaA.alphaB.alphaC",
+            "alphaA.alphaD.alphaC"
+        );
+
+        String result = mergeDotStringsToXmlPretty(inputs);
+        System.out.println(result);
+    }
+}
