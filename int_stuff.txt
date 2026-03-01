@@ -1,0 +1,6 @@
+https://stackify.com/streams-guide-java-8/
+https://medium.com/pelligent/java-streams-1d22b1861a18
+https://dev.to/ggorantala/how-does-streams-api-work-a-deep-dive-on-streamoperation-flow-4e07
+https://neesri.medium.com/java-8-stream-intermediate-and-terminal-operations-with-q-a-d2a0ae666b96
+
+
